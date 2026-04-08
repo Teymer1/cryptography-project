@@ -1,0 +1,26 @@
+services:
+  ttp:
+    image: python:3.9-slim
+    container_name: ttp_node
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    working_dir: /app
+    command: >
+      sh -c "pip install flask requests cryptography && python ttp.py"
+    ports:
+      - "5000:5000"
+
+  server:
+    image: python:3.9-slim
+    container_name: server_node
+    depends_on:
+      - ttp
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    working_dir: /app
+    command: >
+      sh -c "pip install flask requests cryptography && python server.py"
+    ports:
+      - "5001:5001"
