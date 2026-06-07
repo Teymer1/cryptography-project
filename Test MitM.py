@@ -1,3 +1,10 @@
+"""@file Test MitM.py
+@brief Standalone test suite for Man-in-the-Middle attack simulation and certificate validation.
+
+Demonstrates that forged certificates are detected by the verification process,
+ensuring the system is resistant to MitM attacks via X.509 signature validation.
+"""
+
 import hashlib
 from additional_functions import generate_rsa_keys, verify_certificate, sign_public_key
 from cryptography.hazmat.primitives import serialization
@@ -5,6 +12,18 @@ from additional_functions import generate_rsa_keys
 
 
 def simulate_mitm_attack(ttp_pub_key, ttp_priv_key):
+    """@brief Simulate a certificate forgery attack and test detection.
+    
+    Scenario:
+    1. TTP issues a valid certificate for the server.
+    2. An attacker forges a malicious certificate using their own key.
+    3. The client attempts to verify the forged certificate using TTP's public key.
+    4. Verification fails because the signature does not match TTP's key.
+    
+    @param ttp_pub_key TTP's public key in PEM format (string).
+    @param ttp_priv_key TTP's private key object for signing valid certificates.
+    @print Test results and conclusion about MitM resistance.
+    """
     print("\nSymulacja ataku Man-in-the-Middle")
 
     # Generujemy poprawne dane serwera

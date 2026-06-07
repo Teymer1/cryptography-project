@@ -1,0 +1,63 @@
+# Doxygen configuration for SCS_WE1213_Ulianych_Rylova
+# Run: doxygen Doxyfile
+
+#==============================================================================
+# Project metadata
+#==============================================================================
+PROJECT_NAME           = "SCS_WE1213_Ulianych_Rylova"
+PROJECT_BRIEF          = "TTP / Server / Client cryptographic authentication demo"
+PROJECT_VERSION        = 1.0
+
+#==============================================================================
+# Input and output
+#==============================================================================
+INPUT                  = . README.md
+FILE_PATTERNS          = *.py
+RECURSIVE              = NO
+
+OUTPUT_DIRECTORY       = docs/doxygen
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_COLORSTYLE        = AUTO
+GENERATE_TREEVIEW      = YES
+
+USE_MDFILE_AS_MAINPAGE = README.md
+
+MARKDOWN_SUPPORT       = YES
+INPUT_ENCODING         = UTF-8
+
+#==============================================================================
+# Documentation extraction
+#==============================================================================
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+
+#==============================================================================
+# Python-specific optimizations
+#==============================================================================
+OPTIMIZE_OUTPUT_FOR_C  = NO
+JAVADOC_AUTOBRIEF      = YES
+
+#==============================================================================
+# Graphs and diagrams
+#==============================================================================
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+
+#==============================================================================
+# Output control
+#==============================================================================
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+
+#==============================================================================
+# Preprocessor (disabled for Python)
+#==============================================================================
+ENABLE_PREPROCESSING   = NO
+MACRO_EXPANSION        = NO
+ALLOW_UNICODE_NAMES    = YES

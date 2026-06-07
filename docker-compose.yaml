@@ -7,7 +7,7 @@ services:
       - ./logs:/app/logs
     working_dir: /app
     command: >
-      sh -c "pip install flask requests cryptography && python ttp.py"
+      sh -c "pip install flask requests cryptography && python TTP.py"
     ports:
       - "5000:5000"
 

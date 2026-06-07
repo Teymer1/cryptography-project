@@ -1,3 +1,16 @@
+"""@file server.py
+@brief Secure service provider server.
+
+Implements a Flask-based service server that:
+- Registers and authenticates with TTP
+- Receives service requests from users
+- Validates user authentication via TTP
+- Decrypts and processes AES-encrypted messages using session keys
+- Maintains active user sessions
+
+Runs on port 5001. All operations are logged.
+"""
+
 from flask import Flask, request, jsonify
 import requests, logging
 from additional_functions import generate_rsa_keys, rsa_decrypt, decrypt_aes, generate_public_id
@@ -14,6 +27,15 @@ active_sessions = {}
 
 @app.route('/service_request', methods=['POST'])
 def handle_request():
+    """@brief Handle incoming service requests from the client.
+    
+    Processes three types of requests:
+    1. Initiate: User requests service; server replies with authenticated status.
+    2. Session key setup: User sends encrypted session key (redirect from TTP).
+    3. Data delivery: User sends AES-encrypted service data.
+    
+    @return JSON response with status, error, or decrypted service result.
+    """
     data = request.json
 
     if 'user_id' in data and 'initiate' in data:

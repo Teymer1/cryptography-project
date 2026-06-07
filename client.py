@@ -1,3 +1,16 @@
+"""@file client.py
+@brief GUI client application with TTP/Server authentication and MitM attack simulator.
+
+Provides a Tkinter-based GUI that:
+- Authenticates user with TTP and server using X.509 certificates
+- Establishes secure AES-256 session key with the server
+- Sends encrypted service requests and receives responses
+- Includes a button to simulate a Man-in-the-Middle attack against TTP
+- Displays real-time status and protocol logs
+
+Runs on the local machine; connects to TTP (port 5000) and Server (port 5001).
+"""
+
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 import requests
@@ -7,6 +20,11 @@ from cryptography.hazmat.primitives import serialization
 
 
 class ClientApp:
+    """@brief Main GUI application for secure client-server communication.
+    
+    Implements authentication flow, session management, service requests,
+    and MitM attack simulation. Displays live protocol logs and status.
+    """
     def __init__(self, root):
         self.root = root
         self.root.title("Klient & Panel MitM")
@@ -86,6 +104,18 @@ class ClientApp:
 
     # LOGIKA APLIKACJI KLIENCKIEJ
     def start_session(self):
+        """@brief Initiate the full authentication and session-key exchange protocol.
+        
+        Steps:
+        1. Register/login to TTP and receive X.509 certificate.
+        2. Request service from Server; verify server's certificate.
+        3. Obtain encrypted session key from TTP.
+        4. Decrypt session key using RSA private key.
+        5. Send session key to Server.
+        
+        Updates GUI on success; displays error dialog on failure.
+        Runs in a background thread to prevent UI freezing.
+        """
         def task():
             try:
                 self.log("-" * 80)
@@ -145,6 +175,11 @@ class ClientApp:
         messagebox.showinfo("Sukces", "Protokoł zakończony powodzeniem. Bezpieczna sesja aktywna.")
 
     def send(self):
+        """@brief Send AES-encrypted service request to server.
+        
+        Encrypts user message and service type using the established session key.
+        Sends encrypted payload to server and displays response.
+        """
         service = self.service_var.get()
         user_msg = self.entry_msg.get()
         full_payload = f"[{service}] {user_msg}"
@@ -167,6 +202,17 @@ class ClientApp:
         threading.Thread(target=self.simulate_real_mitm).start()
 
     def simulate_real_mitm(self):
+        """@brief Simulate a Man-in-the-Middle attack against TTP.
+        
+        Attack scenario:
+        1. Attacker generates a fake RSA key pair.
+        2. Attacker attempts to register the fake public key in TTP using the Server's ID.
+        3. If successful, TTP's directory is poisoned; however, the X.509 signature validation
+           in the client will detect the forgery and reject the malicious certificate.
+        
+        This demonstrates the security of X.509-based authentication.
+        Runs in a background thread.
+        """
         self.log("-" * 80, "[ATAK] ")
         self.log("URUCHOMIENIE SYMULACJI ATAKU MITM", "[ATAK] ")
 

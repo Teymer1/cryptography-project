@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments
+venv/
+.env
+
+# Logs
+logs/
+
+# Documentation
+docs/
+
+# Editor folders
+.vscode/
+.idea/
+.DS_Store
