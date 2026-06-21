@@ -27,19 +27,11 @@ active_sessions = {}
 
 @app.route('/service_request', methods=['POST'])
 def handle_request():
-    """@brief Handle incoming service requests from the client.
-    
-    Processes three types of requests:
-    1. Initiate: User requests service; server replies with authenticated status.
-    2. Session key setup: User sends encrypted session key (redirect from TTP).
-    3. Data delivery: User sends AES-encrypted service data.
-    
-    @return JSON response with status, error, or decrypted service result.
-    """
+    """@brief Handle incoming service requests from the client."""
     data = request.json
 
     if 'user_id' in data and 'initiate' in data:
-        logging.info(f"Otrzymano Service Request od {data['user_id']}. Kontakt z TTP")
+        logging.info(f"Service Request payload received from user entity: {data['user_id']}. Interfacing with TTP...")
         ttp_resp = requests.post("http://ttp:5000/auth_server", json={"server_id": SERVER_ID})
         if ttp_resp.status_code == 200:
             return jsonify({
@@ -52,7 +44,7 @@ def handle_request():
         u_id = data['user_id']
         decrypted_key = rsa_decrypt(priv_key, bytes.fromhex(data['enc_key_server']))
         active_sessions[u_id] = decrypted_key
-        logging.info(f"Klucz sesji dla {u_id} ustanowiony pomyślnie.")
+        logging.info(f"AES session cryptoperiod key established successfully for user: {u_id}.")
         return jsonify({"status": "Session Ready"})
 
     if 'user_id' in data and 'data' in data:
@@ -60,11 +52,13 @@ def handle_request():
         if u_id in active_sessions:
             user_key = active_sessions[u_id]
             decrypted = decrypt_aes(user_key, data['data'])
-            return jsonify({"response": f"Serwer przetworzył: {decrypted}"})
+            logging.info(f"Successfully processed request payload for authenticated user session: {u_id}")
+            return jsonify({"response": f"Server processed verified payload: {decrypted}"})
         else:
-            return jsonify({"error": "Brak aktywnej sesji dla podanego ID"}), 403
+            logging.warning(f"Rejected data packet from unauthenticated or missing context ID: {u_id}")
+            return jsonify({"error": "No active authenticated session mapping found for provided ID"}), 403
 
-    return jsonify({"error": "Brak autoryzacji"}), 403
+    return jsonify({"error": "Access Denied / Forbidden"}), 403
 
 
 if __name__ == '__main__':
@@ -72,9 +66,9 @@ if __name__ == '__main__':
     for i in range(5):
         try:
             requests.post("http://ttp:5000/login", json={"id": SERVER_ID, "public_key": pub_pem})
-            logging.info("Serwer pomyślnie zarejestrowany w TTP")
+            logging.info("Server bound node successfully registered with TTP authority directory.")
             break
         except requests.exceptions.ConnectionError:
-            logging.warning("Oczekiwanie na uruchomienie TTP")
+            logging.warning("TTP service node unreachable. Retrying synchronization sequence...")
             time.sleep(2)
     app.run(host='0.0.0.0', port=5001)

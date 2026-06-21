@@ -24,15 +24,7 @@ directory = {}
 
 @app.route('/login', methods=['POST'])
 def login():
-    """@brief Handle entity registration and login to TTP.
-    
-    Registers a new user/server with their public key or validates re-login.
-    Issues an X.509 certificate signed by TTP.
-    Detects and rejects attempts to overwrite an existing entity's key (MitM detection).
-    
-    @return JSON with certificate and TTP's public key on success (200);
-            error message if entity already exists with different key (400).
-    """
+    """@brief Handle entity registration and login to TTP."""
     data = request.json
     eid = data['id']
     pub_pem_incoming = data['public_key']
@@ -43,19 +35,22 @@ def login():
     ).decode()
 
     if eid in directory:
+        # Re-login with verified matching public key credentials
         if directory[eid]["pub_key_pem"] == pub_pem_incoming:
-            logging.info(f"Ponowne logowanie potwierdzonej jednostki: {eid}")
+            logging.info(f"Verified re-authentication session initiated for entity ID: {eid}")
             return jsonify({
                 "certificate": directory[eid]["cert"],
                 "ttp_pub_key": current_ttp_pub_pem
             }), 200
         else:
-            logging.warning(f"Próba nielegalnego nadpisania klucza dla: {eid}")
+            # Identity theft or rogue public key modification threat detected
+            logging.warning(f"Malicious key replacement override block triggered for identity: {eid}")
             return jsonify({
-                "error": "Jednostka o podanym ID już istnieje z innym kluczem!",
+                "error": "Entity matching the provided identifier already exists with a different cryptographic key binding!",
                 "ttp_pub_key": current_ttp_pub_pem
             }), 400
 
+    # Normal baseline directory entry sequence
     pub_pem_bytes = pub_pem_incoming.encode()
     pub_key_obj = serialization.load_pem_public_key(pub_pem_bytes)
     cert = sign_public_key(eid, pub_key_obj, ttp_private)
@@ -65,40 +60,29 @@ def login():
         "pub_key_pem": pub_pem_incoming,
         "cert": cert.decode()
     }
-    logging.info(f"Zarejestrowano nową jednostkę: {eid}")
+    logging.info(f"Successfully generated record and signed token certificate for identity: {eid}")
     return jsonify({"certificate": cert.decode(), "ttp_pub_key": current_ttp_pub_pem}), 200
 
 
 @app.route('/auth_server', methods=['POST'])
 def auth_server():
-    """@brief Authenticate a server request (verify server identity).
-    
-    Called by the server during a service request to validate the server's credentials.
-    Returns the server's X.509 certificate for the user to verify.
-    
-    @return JSON with server certificate on success (200); error on failure (403).
-    """
+    """@brief Authenticate a server request (verify server identity)."""
     s_id = request.json['server_id']
     if s_id in directory:
-        logging.info(f"Serwer {s_id} uwierzytelniony pozytywnie.")
+        logging.info(f"Server node entity verification processed positive for identity hash: {s_id}.")
         return jsonify({"status": "Server Auth OK", "server_cert": directory[s_id]['cert']})
-    return jsonify({"error": "Błąd walidacji serwera"}), 403
+    logging.warning(f"Failed to match server token records against infrastructure query: {s_id}")
+    return jsonify({"error": "Server validation lookup failure"}), 403
 
 
 @app.route('/generate_session', methods=['POST'])
 def generate_session():
-    """@brief Generate and distribute an AES-256 session key.
-    
-    Creates a 256-bit random session key and encrypts it separately with the user's
-    and server's public keys. This ensures only the intended recipients can decrypt.
-    
-    @return JSON with key_for_user and key_for_server (both RSA-encrypted).
-    """
+    """@brief Generate and distribute an AES-256 session key."""
     data = request.json
     u_id, s_id = data['user_id'], data['server_id']
 
     session_key = os.urandom(32)
-    logging.info(f"Generowanie klucza sesji dla {u_id} i {s_id}")
+    logging.info(f"Allocating pseudo-random AES session token bounds between mappings: {u_id} <-> {s_id}")
 
     return jsonify({
         "key_for_user": rsa_encrypt(directory[u_id]['pub_key'], session_key).hex(),
