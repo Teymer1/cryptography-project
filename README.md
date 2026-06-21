@@ -1,66 +1,46 @@
-# SCS_WE1213_Ulianych_Rylova
+# Secure Distributed Authentication & Communication System
 
-Secure authentication protocol with User, Server, and Trusted Third Party (TTP) using RSA-4096, AES-256, and X.509 certificates.
+A secure authentication and data exchange protocol emulating a Public Key Infrastructure (PKI) environment. The system coordinates trusted communication between a User (Client), an Application Server, and a Trusted Third Party (TTP) acting as a Certificate Authority (CA).
+
+## Features & Cryptographic Architecture
+- **Asymmetric Encryption:** RSA-4096 with OAEP padding (SHA-256) for non-repudiation, initial handshakes, and secure key distribution.
+- **Symmetric Encryption:** AES-256 in CFB mode utilizing cryptographically secure pseudorandom session keys (`os.urandom`) for message data confidentiality.
+- **Identity Binding:** X.509 identity certificates generated, signed, and validated via the TTP root key layer.
+- **Node Identifiers:** Immutable deterministic identity tokens hashed via SHA-256.
 
 ## Quick Start with Docker
 
-### Requirements
-- Docker and Docker Compose installed
+### Prerequisites
+- Docker and Docker Compose installed natively on the host machine.
 
-### Run Services
+### 1. Spin Up Network Services
+
+From the root directory of the project, execute the following command to build and launch the isolated microservices network:
 
 ```bash
 docker-compose up --build
 ```
 
-This starts:
-- TTP service on `http://localhost:5000`
-- Server service on `http://localhost:5001`
-- Logs saved to `./logs/`
+## This sequence automatically provisions:
 
-### Run Client (in another terminal)
+- TTP Service Node listening locally on http://localhost:5000
+- Application Server Node listening locally on http://localhost:5001
+- Persistent Log Management storing state events securely inside the ./logs/ directory.
 
-```bash
-python3 -m pip install -r requirements.txt
-python3 client.py
-```
+## System Architecture Blueprint
+- TTP.py — Trusted Third Party registry and certificate signing endpoint (Port 5000).
+- server.py — Isolated backend application service provider (Port 5001).
+- client.py — Multi-threaded Tkinter graphical interface for data package distribution and attack testing.
+- additional_functions.py — Unified cryptographic primitives containing cipher configurations, padding controls, and validation logic.
+- Test MitM.py — Automated script validating network signature check boundaries.
 
-### Stop Services
+## Verification & Attack Testing Scenarios
+### Standard Authentication & Session Lifecycle
+- Trigger the link sequence by clicking the "Run Authentication" button inside the client GUI.
+- Monitor real-time logs; wait until the status indicator switches to an active state (Green LED).
+- Select an active service from the option grid, pass a custom text string, and deploy encryption via "Send Data (AES)".
 
-```bash
-docker-compose down
-```
-
-## Project Components
-
-- `TTP.py` - Trusted Third Party (port 5000)
-- `server.py` - Service provider (port 5001)
-- `client.py` - GUI client application
-- `additional_functions.py` - Cryptographic utilities
-- `Test MitM.py` - MitM attack simulator
-
-## Algorithms
-
-- RSA: 4096-bit keys with OAEP padding
-- AES: 256-bit encryption in CFB mode
-- Hash: SHA-256 for ID generation
-- Certificates: X.509 signed by TTP
-
-## Testing
-
-### Normal authentication flow
-1. Click "Uruchom Autoryzację" in client GUI
-2. Wait for green LED (session active)
-3. Enter message and click "Wyślij dane (AES)"
-
-### MitM attack simulation
-1. Click "Uruchom Symulację Ataku MitM"
-2. Watch logs for attack detection
-3. X.509 signature validation prevents the attack
-
-## API Documentation
-
-Generate with Doxygen:
-```bash
-doxygen Doxyfile
-```
+### Active Man-in-the-Middle (MitM) Intrusion Simulation
+- Press the "Run MitM Attack Simulation" button embedded within the specialized verification sub-frame.
+- Inspect the terminal log stream to watch active mitigation mechanisms intercepting duplicate entity binding requests.
+- The X.509 asymmetric validation structure successfully isolates the spoofed identity request and aborts unauthorized connections.
